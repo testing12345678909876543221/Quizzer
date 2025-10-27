@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizler - Hebrew-English Flashcards</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Homepage View -->
+        <div id="homepage-view" class="view active">
+            <div class="container">
+                <header class="app-header">
+                    <h1 class="app-title">Quizler</h1>
+                    <p class="app-subtitle">Master Hebrew &amp; English Vocabulary</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-lists">1</div>
+                        <div class="stat-label">Word Lists</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-words">250</div>
+                        <div class="stat-label">Total Words</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="words-studied">0</div>
+                        <div class="stat-label">Words Studied</div>
+                    </div>
+                </div>
+
+                <div class="main-actions">
+                    <button class="btn btn--primary btn--lg btn--full-width" onclick="app.showQuizSetup()">
+                        <span class="btn-icon">🎯</span>
+                        Start Quiz
+                    </button>
+                    <button class="btn btn--secondary btn--lg btn--full-width" onclick="app.showWordLists()">
+                        <span class="btn-icon">📚</span>
+                        My Word Lists
+                    </button>
+                    <button class="btn btn--secondary btn--lg btn--full-width" onclick="app.showImport()">
+                        <span class="btn-icon">📥</span>
+                        Import Words
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Word Lists View -->
+        <div id="wordlists-view" class="view">
+            <div class="container">
+                <div class="view-header">
+                    <button class="btn btn--outline" onclick="app.showHome()">← Back</button>
+                    <h2>My Word Lists</h2>
+                    <button class="btn btn--primary" onclick="app.showNewListDialog()">+ New List</button>
+                </div>
+
+                <div id="wordlists-container" class="wordlists-grid"></div>
+            </div>
+        </div>
+
+        <!-- Import View -->
+        <div id="import-view" class="view">
+            <div class="container">
+                <div class="view-header">
+                    <button class="btn btn--outline" onclick="app.showHome()">← Back</button>
+                    <h2>Import Words</h2>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="app.switchImportTab('paste')">Copy-Paste</button>
+                    <button class="tab" onclick="app.switchImportTab('csv')">CSV File</button>
+                    <button class="tab" onclick="app.switchImportTab('pdf')">PDF File</button>
+                </div>
+
+                <div class="tab-content">
+                    <!-- Copy-Paste Tab -->
+                    <div id="paste-tab" class="import-tab active">
+                        <div class="import-instructions">
+                            <p><strong>Instructions:</strong> Paste your words in this format:</p>
+                            <pre>English word/phrase
+Hebrew translation
+(repeat for each word pair)</pre>
+                        </div>
+                        <textarea id="paste-input" class="form-control" rows="10" placeholder="Paste your word pairs here..."></textarea>
+                        <button class="btn btn--primary" onclick="app.parsePastedWords()">Parse Words</button>
+                    </div>
+
+                    <!-- CSV Tab -->
+                    <div id="csv-tab" class="import-tab">
+                        <div class="import-instructions">
+                            <p><strong>Instructions:</strong> Upload a CSV file with two columns: English, Hebrew</p>
+                        </div>
+                        <div class="file-upload">
+                            <input type="file" id="csv-input" accept=".csv" onchange="app.handleCSVUpload(event)">
+                            <label for="csv-input" class="file-upload-label">
+                                <span class="btn-icon">📄</span>
+                                Choose CSV File
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- PDF Tab -->
+                    <div id="pdf-tab" class="import-tab">
+                        <div class="import-instructions">
+                            <p><strong>Instructions:</strong> Upload a PDF containing word pairs (one per line or in two columns)</p>
+                        </div>
+                        <div class="file-upload">
+                            <input type="file" id="pdf-input" accept=".pdf" onchange="app.handlePDFUpload(event)">
+                            <label for="pdf-input" class="file-upload-label">
+                                <span class="btn-icon">📑</span>
+                                Choose PDF File
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Section -->
+                <div id="import-preview" class="import-preview" style="display: none;">
+                    <h3>Preview Imported Words</h3>
+                    <div class="form-group">
+                        <label class="form-label">Add to list:</label>
+                        <select id="import-target-list" class="form-control"></select>
+                    </div>
+                    <div id="preview-words" class="preview-words"></div>
+                    <div class="import-actions">
+                        <button class="btn btn--primary" onclick="app.confirmImport()">Add to List</button>
+                        <button class="btn btn--outline" onclick="app.cancelImport()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Setup View -->
+        <div id="quiz-setup-view" class="view">
+            <div class="container">
+                <div class="view-header">
+                    <button class="btn btn--outline" onclick="app.showHome()">← Back</button>
+                    <h2>Quiz Setup</h2>
+                </div>
+
+                <div class="setup-section">
+                    <h3>Select Word Lists</h3>
+                    <div id="quiz-lists-selector" class="lists-selector"></div>
+                </div>
+
+                <div class="setup-section">
+                    <h3>Quiz Direction</h3>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="direction" value="en-he" checked>
+                            <span>English → Hebrew</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="direction" value="he-en">
+                            <span>Hebrew → English</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="direction" value="both">
+                            <span>Both (Random)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <h3>Quiz Mode</h3>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="flashcard" checked>
+                            <span>Flashcard Mode (Flip to reveal)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="multiple">
+                            <span>Multiple Choice (4 options)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="type">
+                            <span>Type Answer</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <h3>Number of Questions</h3>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="count" value="10" checked>
+                            <span>10 questions</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="count" value="20">
+                            <span>20 questions</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="count" value="50">
+                            <span>50 questions</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="count" value="all">
+                            <span>All words</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setup-section">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="shuffle-questions" checked>
+                        <span>Shuffle questions</span>
+                    </label>
+                </div>
+
+                <button class="btn btn--primary btn--lg btn--full-width" onclick="app.startQuiz()">Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz View -->
+        <div id="quiz-view" class="view">
+            <div class="container">
+                <div class="quiz-header">
+                    <button class="btn btn--outline btn--sm" onclick="app.quitQuiz()">Quit</button>
+                    <div class="progress-info">
+                        <span id="quiz-progress">1 / 10</span>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div id="quiz-progress-bar" class="progress-bar-fill"></div>
+                </div>
+
+                <div id="quiz-content" class="quiz-content"></div>
+            </div>
+        </div>
+
+        <!-- Results View -->
+        <div id="results-view" class="view">
+            <div class="container">
+                <div class="results-header">
+                    <h2>Quiz Results</h2>
+                    <div class="score-display">
+                        <div class="score-circle">
+                            <span id="final-score">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-stats">
+                    <div class="result-stat result-stat--correct">
+                        <div class="result-stat-value" id="correct-count">0</div>
+                        <div class="result-stat-label">Correct</div>
+                    </div>
+                    <div class="result-stat result-stat--learning">
+                        <div class="result-stat-value" id="learning-count">0</div>
+                        <div class="result-stat-label">Learning</div>
+                    </div>
+                    <div class="result-stat result-stat--incorrect">
+                        <div class="result-stat-value" id="incorrect-count">0</div>
+                        <div class="result-stat-label">Incorrect</div>
+                    </div>
+                </div>
+
+                <div id="results-words" class="results-words"></div>
+
+                <div class="results-actions">
+                    <button class="btn btn--primary" onclick="app.reviewMissedWords()">Review Missed Words</button>
+                    <button class="btn btn--secondary" onclick="app.showQuizSetup()">Try Again</button>
+                    <button class="btn btn--outline" onclick="app.showHome()">Back to Home</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- List Detail View -->
+        <div id="list-detail-view" class="view">
+            <div class="container">
+                <div class="view-header">
+                    <button class="btn btn--outline" onclick="app.showWordLists()">← Back</button>
+                    <h2 id="list-detail-title"></h2>
+                    <button class="btn btn--primary" onclick="app.addWordToList()">+ Add Word</button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="word-search" class="form-control" placeholder="Search words..." oninput="app.filterWords()">
+                </div>
+
+                <div id="list-words-container" class="words-table"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Overlays -->
+    <div id="modal-overlay" class="modal-overlay" onclick="app.closeModal()"></div>
+    
+    <div id="modal-container" class="modal-container">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal</h3>
+                <button class="modal-close" onclick="app.closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
